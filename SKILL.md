@@ -37,7 +37,7 @@ metadata:
 - **内建完成**六类通用能力（覆盖绝大多数日常提问）；
 - 遇到**专项深度任务**（复杂 profiling 分析、驱动自动安装、算子代码生成等），**路由到昇腾官方 `agent-skills` 中的成熟 skill**，避免重复造轮子。
 
-配套完整手册：**[AscendMate（昇腾之家）](https://github.com/RevolutionLA/AscendMate)** —— AscendMate 负责"为什么、完整怎么做"；本 Skill 负责"你手头这台机器、现在就帮我做"。
+配套完整手册：**[AscendMate（昇腾之家）](https://gitcode.com/LLLAAAAA/AscendMate)** —— AscendMate 负责"为什么、完整怎么做"；本 Skill 负责"你手头这台机器、现在就帮我做"。
 
 ---
 
@@ -77,13 +77,14 @@ uname -a; cat /etc/os-release
 **快速检测（推荐）**：若用户可在服务器上跑脚本，优先让 AI 提供并运行：
 
 ```bash
-# 环境一键检测
-bash <(curl -sL https://raw.githubusercontent.com/RevolutionLA/ascend-assistant/master/scripts/check_env.sh)
-# 或上手后本地跑
-bash scripts/check_env.sh
+# 环境一键检测：先把仓库取到本地，再从本地跑
+# 不提供 curl | bash 的一行式命令 —— GitCode 的 raw 直链对匿名请求返回 403，
+# 或干脆回一个 SPA 的 HTML 页面，喂给 bash 等于执行一堆标签。
+git clone --depth 1 https://gitcode.com/LLLAAAAA/ascend-assistant.git
+bash ascend-assistant/scripts/check_env.sh
 
 # 常见问题快速诊断
-bash scripts/quick_troubleshoot.sh
+bash ascend-assistant/scripts/quick_troubleshoot.sh
 ```
 
 > AI 助手应主动把脚本取到本地（或让用户 wget/curl 下载再 bash 运行），基于脚本输出做事实判读；脚本仅只读，无危险操作。见仓库 `scripts/`。

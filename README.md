@@ -3,7 +3,7 @@
 > v3.0.0
 
 > 让 AI 助手直接帮你操作/查询/排障华为昇腾（Ascend/NPU）智算服务器的 **Agent Skill**。
-> 与 [AscendMate（昇腾之家）](https://github.com/RevolutionLA/AscendMate) 深度配套：AscendMate 是完整手册，本 Skill 负责"遇到问题怎么一步步操作"。
+> 与 [AscendMate（昇腾之家）](https://gitcode.com/LLLAAAAA/AscendMate) 深度配套：AscendMate 是完整手册，本 Skill 负责"遇到问题怎么一步步操作"。
 
 ## 这是什么
 
@@ -22,15 +22,15 @@
 
 ### 方式一：skill 命令（推荐，适用于支持 skills 的 Agent）
 ```bash
-# 从 GitHub 仓库安装
-skills add https://github.com/RevolutionLA/ascend-assistant
+# 从 GitCode 仓库安装
+skills add https://gitcode.com/LLLAAAAA/ascend-assistant
 # 或
-skills install RevolutionLA/ascend-assistant
+skills install LLLAAAAA/ascend-assistant
 ```
 
 ### 方式二：clone 到你的 skills 目录
 ```bash
-git clone https://github.com/RevolutionLA/ascend-assistant.git
+git clone https://gitcode.com/LLLAAAAA/ascend-assistant.git
 # 然后把 ascend-assistant/SKILL.md 放入你的 Agent 的 skills 目录
 # 例如 .agents/skills/ 或 .claude/skills/ascend-assistant/SKILL.md
 ```
@@ -122,8 +122,8 @@ bash scripts/quick_troubleshoot.sh    # ✗ 项即问题点 + 指向手册章节
 
 | 能力 | 联动文档 |
 |---|---|
-| 集群巡检 | → AscendMate [/monitoring/inspection](https://revolutionla.github.io/AscendMate/monitoring/inspection) |
-| 利用率分析 | → AscendMate [/operations/utilization](https://revolutionla.github.io/AscendMate/operations/utilization) |
+| 集群巡检 | → AscendMate [/monitoring/inspection](https://gitcode.com/LLLAAAAA/AscendMate/blob/master/docs/monitoring/inspection.md) |
+| 利用率分析 | → AscendMate [/operations/utilization](https://gitcode.com/LLLAAAAA/AscendMate/blob/master/docs/operations/utilization.md) |
 
 > Skill 负责"怎么一步步操作"，AscendMate 提供"背景知识 / SOP / 配置模板 / 最佳实践"。
 
@@ -131,12 +131,12 @@ bash scripts/quick_troubleshoot.sh    # ✗ 项即问题点 + 指向手册章节
 
 完整能力说明见 [SKILL.md](SKILL.md)（含 `references/` 参考文件：报错映射/命令库/部署工作流/调优方向）。
 详细教程与 FAQ 见 **AscendMate（昇腾之家）**：
-- 环境搭建 / 7 步走：<https://github.com/RevolutionLA/AscendMate>
-- 在线文档站：<https://revolutionla.github.io/AscendMate/>
+- 环境搭建 / 7 步走：<https://gitcode.com/LLLAAAAA/AscendMate>
+- 文档源码（暂未托管站点，可本地预览）：<https://gitcode.com/LLLAAAAA/AscendMate/tree/master/docs>
 
 ## 相关链接
 
-- AscendMate 首页：<https://github.com/RevolutionLA/AscendMate>
+- AscendMate 首页：<https://gitcode.com/LLLAAAAA/AscendMate>
 - 昇腾文档中心：<https://www.hiascend.com/document>
 - 昇腾软件下载：<https://www.hiascend.com/developer/download>
 

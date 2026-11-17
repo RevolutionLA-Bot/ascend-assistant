@@ -77,31 +77,31 @@ inspect_machine() {
     if npu_output=$(remote_exec "$ip" "npu-smi info 2>/dev/null"); then
         npu_count=$(echo "$npu_output" | grep -c "Atlas" || echo "0")
         if [ "$npu_count" -gt 0 ]; then
-            ((PASSED_CHECKS++))
+            PASSED_CHECKS=$((PASSED_CHECKS + 1))
         else
             issues="${issues}NPU不可见; "
-            ((FAILED_CHECKS++))
+            FAILED_CHECKS=$((FAILED_CHECKS + 1))
         fi
     else
         issues="${issues}SSH连接失败; "
-        ((FAILED_CHECKS++))
-        ((TOTAL_CHECKS))
+        FAILED_CHECKS=$((FAILED_CHECKS + 1))
+        TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
         echo "| ${ip} | N/A | ❌ SSH失败 | N/A | N/A | SSH连接失败 |" >> "$REPORT_FILE.tmp_body"
         return
     fi
-    ((TOTAL_CHECKS++))
+    TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
 
     # 2. 设备健康
     health_output=$(remote_exec "$ip" "npu-smi info -t health 2>/dev/null" || echo "N/A")
     if echo "$health_output" | grep -qi "Normal"; then
         health="Normal"
-        ((PASSED_CHECKS++))
+        PASSED_CHECKS=$((PASSED_CHECKS + 1))
     else
         health="Abnormal"
         issues="${issues}健康状态异常; "
-        ((FAILED_CHECKS++))
+        FAILED_CHECKS=$((FAILED_CHECKS + 1))
     fi
-    ((TOTAL_CHECKS++))
+    TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
 
     # 3. 驱动版本
     driver_ver=$(remote_exec "$ip" "npu-smi info -t board 2>/dev/null | head -5" | grep -oP 'Version\s*:\s*\K[\d.]+' | head -1 || echo "N/A")
