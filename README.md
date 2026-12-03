@@ -1,5 +1,7 @@
 # Ascend Assistant · 昇腾服务器助手
 
+> 同步维护于 [GitCode](https://gitcode.com/LLLAAAAA/ascend-assistant) 与 [GitHub](https://github.com/RevolutionLA-Bot/ascend-assistant)，两边内容保持一致，欢迎在任一平台提 Issue / PR。
+
 > v3.0.0
 
 > 让 AI 助手直接帮你操作/查询/排障华为昇腾（Ascend/NPU）智算服务器的 **Agent Skill**。
