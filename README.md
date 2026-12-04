@@ -1,5 +1,7 @@
 # Ascend Assistant · 昇腾服务器助手
 
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-blue)](SKILL.md) ![version](https://img.shields.io/badge/version-v3.0.0-165dff) [![GitHub](https://img.shields.io/badge/GitHub-RevolutionLA--Bot%2Fascend--assistant-181717?logo=github)](https://github.com/RevolutionLA-Bot/ascend-assistant) [![GitCode](https://img.shields.io/badge/GitCode-LLLAAAAA%2Fascend--assistant-orange?logo=gitcode)](https://gitcode.com/LLLAAAAA/ascend-assistant)
+
 > 同步维护于 [GitCode](https://gitcode.com/LLLAAAAA/ascend-assistant) 与 [GitHub](https://github.com/RevolutionLA-Bot/ascend-assistant)，两边内容保持一致，欢迎在任一平台提 Issue / PR。
 
 > v3.0.0
@@ -28,6 +30,8 @@
 skills add https://gitcode.com/LLLAAAAA/ascend-assistant
 # 或
 skills install LLLAAAAA/ascend-assistant
+# 或从 GitHub 安装
+skills install RevolutionLA-Bot/ascend-assistant
 ```
 
 ### 方式二：clone 到你的 skills 目录
@@ -141,6 +145,14 @@ bash scripts/quick_troubleshoot.sh    # ✗ 项即问题点 + 指向手册章节
 - AscendMate 首页：<https://gitcode.com/LLLAAAAA/AscendMate>
 - 昇腾文档中心：<https://www.hiascend.com/document>
 - 昇腾软件下载：<https://www.hiascend.com/developer/download>
+
+## 找得到我 / Find me
+
+刘昂（RevolutionLA）—— 做本地优先的 AI 工具、开源硬件和昇腾部署。这个项目在 [GitHub](https://github.com/RevolutionLA-Bot/ascend-assistant) 与 [GitCode](https://gitcode.com/LLLAAAAA/ascend-assistant) 同步维护。
+
+[GitHub 主页](https://github.com/RevolutionLA-Bot) · [GitCode 主页](https://gitcode.com/LLLAAAAA) · [个人站](https://revolutionla-bot.github.io/) · 公众号《理工男的内心骄傲》
+
+有问题请开 Issue；想聊聊合作，欢迎邮件 [liuang0307@foxmail.com](mailto:liuang0307@foxmail.com)。
 
 ## 许可
 
