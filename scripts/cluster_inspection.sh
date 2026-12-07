@@ -57,6 +57,46 @@ remote_exec() {
     ssh -o ConnectTimeout=${SSH_TIMEOUT} -o StrictHostKeyChecking=no -p ${SSH_PORT} ${SSH_USER}@${ip} "${cmd}" 2>/dev/null
 }
 
+# -----------------------------------------------------------------------------
+# 结构化解析（蓝军 #4）：把「输出里出现过某字符」改成「按字段取值」。
+# 三个函数都不访问网络，可被 scripts/test_cluster_inspection.sh 直接复跑。
+# -----------------------------------------------------------------------------
+parse_ecc_status() {
+    # 返回 "结论|原文"；结论为 有错误 / 无错误 / N/A
+    # 判据是「错误计数字段 > 0」，不是「输出里出现过某个字符」。
+    local out="$1" line value found=0 bad=0 detail="" first=""
+    while IFS= read -r line; do
+        [ -z "$first" ] && first="$line"
+        # 字段名含 ECC / error / err 且冒号后是纯数字：取该数值作为错误计数
+        if [[ "$line" =~ ([Ee][Cc][Cc]|[Ee]rror|[Ee][Rr][Rr])[A-Za-z0-9_[:space:]\-]*[[:space:]]*:[[:space:]]*([0-9]+) ]]; then
+            value="${BASH_REMATCH[2]}"
+            found=1
+            if [ "$value" -gt 0 ]; then
+                bad=1
+                detail="${detail}${line}; "
+            fi
+        fi
+    done <<< "$out"
+    if [ "$bad" -eq 1 ]; then printf '有错误|%s' "$detail"
+    elif [ "$found" -eq 1 ]; then printf '无错误|'
+    elif echo "$out" | grep -qiE 'no[[:space:]_-]*error|no[[:space:]_-]*errors'; then printf '无错误|'
+    else printf 'N/A|%s' "$first"
+    fi
+}
+
+parse_driver_version() {
+    local out="$1" v=""
+    v=$(echo "$out" | grep -oiP 'Version\s*:\s*\K[0-9A-Za-z._-]+' | head -1 || true)
+    if [ -z "$v" ]; then printf 'N/A'; else printf '%s' "$v"; fi
+}
+
+parse_disk_usage() {
+    # 只接受纯数字百分比；SSH 失败 / df 空输出 / 非数字一律 N/A，绝不做整数比较
+    local out="$1" v=""
+    v=$(echo "$out" | awk '{print $5}' | tr -d '%' | head -1 || true)
+    if [[ "$v" =~ ^[0-9]+$ ]]; then printf '%s' "$v"; else printf 'N/A'; fi
+}
+
 # 巡检单台机器
 inspect_machine() {
     local ip="$1"
@@ -86,7 +126,7 @@ inspect_machine() {
         issues="${issues}SSH连接失败; "
         FAILED_CHECKS=$((FAILED_CHECKS + 1))
         TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
-        echo "| ${ip} | N/A | ❌ SSH失败 | N/A | N/A | SSH连接失败 |" >> "$REPORT_FILE.tmp_body"
+        echo "| ${ip} | N/A | ❌ SSH失败 | N/A | N/A | N/A | N/A | SSH连接失败 |" >> "$REPORT_FILE.tmp_body"
         return
     fi
     TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
@@ -104,7 +144,8 @@ inspect_machine() {
     TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
 
     # 3. 驱动版本
-    driver_ver=$(remote_exec "$ip" "npu-smi info -t board 2>/dev/null | head -5" | grep -oP 'Version\s*:\s*\K[\d.]+' | head -1 || echo "N/A")
+    board_output=$(remote_exec "$ip" "npu-smi info -t board 2>/dev/null | head -5" || echo "")
+    driver_ver=$(parse_driver_version "$board_output")
 
     # 4. CANN 版本
     cann_ver=$(remote_exec "$ip" "cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null" || echo "N/A")
@@ -131,11 +172,13 @@ inspect_machine() {
 
     # 7. ECC 错误
     ecc_output=$(remote_exec "$ip" "npu-smi info -t ecc 2>/dev/null" || echo "")
-    if echo "$ecc_output" | grep -qi "0\|N/A\|none" ; then
-        ecc="无错误"
-    else
-        ecc="有错误"
-        issues="${issues}ECC错误; "
+    ecc_verdict=$(parse_ecc_status "$ecc_output")
+    ecc="${ecc_verdict%%|*}"
+    ecc_detail="${ecc_verdict#*|}"
+    if [ "$ecc" = "有错误" ]; then
+        issues="${issues}ECC错误(${ecc_detail}); "
+    elif [ "$ecc" = "N/A" ]; then
+        issues="${issues}ECC读数N/A(${ecc_detail}); "
     fi
 
     # 8. 框架可用
@@ -148,9 +191,15 @@ inspect_machine() {
 
     # 9. 磁盘空间
     disk_output=$(remote_exec "$ip" "df -h / 2>/dev/null | tail -1" || echo "")
-    disk_usage=$(echo "$disk_output" | awk '{print $5}' | tr -d '%' || echo "N/A")
-    if [ "$disk_usage" != "N/A" ] && [ "$disk_usage" -gt 80 ]; then
-        issues="${issues}磁盘空间不足(${disk_usage}%); "
+    disk_usage=$(parse_disk_usage "$disk_output")
+    if [ "$disk_usage" = "N/A" ]; then
+        disk="N/A"
+        issues="${issues}磁盘读数N/A; "
+    else
+        disk="${disk_usage}%"
+        if [ "$disk_usage" -gt 80 ]; then
+            issues="${issues}磁盘空间不足(${disk_usage}%); "
+        fi
     fi
 
     # 输出到报告
@@ -159,7 +208,7 @@ inspect_machine() {
         status_icon="⚠️"
     fi
 
-    echo "| ${ip} | ${npu_count} | ${status_icon} ${health} | ${driver_ver} | ${cann_ver} | ${issues:-无} |" >> "$REPORT_FILE.tmp_body"
+    echo "| ${ip} | ${npu_count} | ${status_icon} ${health} | ${driver_ver} | ${cann_ver} | ${ecc} | ${disk} | ${issues:-无} |" >> "$REPORT_FILE.tmp_body"
 }
 
 # 主流程
@@ -186,8 +235,8 @@ main() {
     echo "" >> "$REPORT_FILE"
     echo "## 汇总" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    echo "| 机器 IP | NPU 数量 | 健康状态 | 驱动版本 | CANN 版本 | 异常项 |" >> "$REPORT_FILE"
-    echo "|---------|---------|---------|---------|----------|--------|" >> "$REPORT_FILE"
+    echo "| 机器 IP | NPU 数量 | 健康状态 | 驱动版本 | CANN 版本 | ECC | 磁盘 | 异常项 |" >> "$REPORT_FILE"
+    echo "|---------|---------|---------|---------|----------|-----|------|--------|" >> "$REPORT_FILE"
 
     # 清空临时报告体
     > "$REPORT_FILE.tmp_body"
@@ -227,4 +276,6 @@ main() {
     echo "=============================================="
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
